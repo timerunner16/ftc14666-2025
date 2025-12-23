@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.commands;
+package org.firstinspires.ftc.teamcode.commands.channel;
 
 import org.firstinspires.ftc.teamcode.Command;
 import org.firstinspires.ftc.teamcode.subsystems.Channel;

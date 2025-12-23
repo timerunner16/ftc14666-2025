@@ -1,22 +1,20 @@
-package org.firstinspires.ftc.teamcode.commands;
+package org.firstinspires.ftc.teamcode.commands.turret;
 
 import org.firstinspires.ftc.teamcode.FTCRobot;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult;
 import org.firstinspires.ftc.teamcode.Command;
-import org.firstinspires.ftc.teamcode.FTCRobot;
-import com.qualcomm.robotcore.hardware.Gamepad;
 import org.firstinspires.ftc.teamcode.subsystems.Turret;
 import org.firstinspires.ftc.teamcode.subsystems.Vision;
 import java.util.List;
 
 
-public class TargetApriltag extends Command {
+public class AimAtApriltag extends Command {
     private Turret m_turret;
     private Vision m_vision;
     
-    public TargetApriltag() {
+    public AimAtApriltag() {
         m_turret = Turret.getInstance();
         m_vision = Vision.getInstance();
         addRequirements(m_turret);

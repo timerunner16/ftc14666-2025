@@ -1,20 +1,20 @@
-package org.firstinspires.ftc.teamcode.commands;
+package org.firstinspires.ftc.teamcode.commands.shooter;
 
 import org.firstinspires.ftc.teamcode.Command;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
 
-public class ShooterSpinDown extends Command {
+public class ShooterSpinUp extends Command {
     private Shooter m_shooter;
     
-    public ShooterSpinDown() {
+    public ShooterSpinUp() {
         m_shooter = Shooter.getInstance();
         addRequirements(m_shooter);
     }
     
     @Override
     public void execute() {
-        m_shooter.shooterOut();
+        m_shooter.shooterIn();
     }
     
     @Override

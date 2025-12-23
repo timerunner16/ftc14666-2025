@@ -1,20 +1,20 @@
-package org.firstinspires.ftc.teamcode.commands;
+package org.firstinspires.ftc.teamcode.commands.intake;
 
 import org.firstinspires.ftc.teamcode.Command;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 
 
-public class IntakeSpinIn extends Command {
+public class IntakeSpinOut extends Command {
     private Intake m_intake;
     
-    public IntakeSpinIn() {
+    public IntakeSpinOut() {
         m_intake = Intake.getInstance();
         addRequirements(m_intake);
     }
     
     @Override
     public void execute() {
-        m_intake.intakeIn();
+        m_intake.intakeOut();
     }
     
     @Override

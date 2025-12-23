@@ -1,14 +1,14 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.hardware.Gamepad;
-import org.firstinspires.ftc.teamcode.commands.IntakeSpinIn;
-import org.firstinspires.ftc.teamcode.commands.IntakeSpinOut;
-import org.firstinspires.ftc.teamcode.commands.ChannelSpinUp;
-import org.firstinspires.ftc.teamcode.commands.ChannelSpinDown;
-import org.firstinspires.ftc.teamcode.commands.ShooterSpinUp;
-import org.firstinspires.ftc.teamcode.commands.ShooterSpinDown;
+import org.firstinspires.ftc.teamcode.commands.intake.IntakeSpinIn;
+import org.firstinspires.ftc.teamcode.commands.intake.IntakeSpinOut;
+import org.firstinspires.ftc.teamcode.commands.channel.ChannelSpinUp;
+import org.firstinspires.ftc.teamcode.commands.channel.ChannelSpinDown;
+import org.firstinspires.ftc.teamcode.commands.shooter.ShooterSpinUp;
+import org.firstinspires.ftc.teamcode.commands.shooter.ShooterSpinDown;
 import org.firstinspires.ftc.teamcode.commands.shooter.*;
-import org.firstinspires.ftc.teamcode.commands.TargetApriltag;
+import org.firstinspires.ftc.teamcode.commands.turret.AimAtApriltag;
 import org.firstinspires.ftc.teamcode.util.Trigger;
 
 public class OI {
@@ -31,7 +31,7 @@ public class OI {
             
         // turret
         new Trigger(() -> {return operatorGamepad.a;})
-            .toggle(new TargetApriltag());
+            .toggle(new AimAtApriltag());
             
         // channel
         new Trigger(() -> {return operatorGamepad.left_trigger > 0.5;})
