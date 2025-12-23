@@ -1,0 +1,10 @@
+# move forward to ball
+MOVE FORWARD 0.3
+# go into ball
+TURN RIGHT 90
+MOVE FORWARD 0.3
+# go out of ball
+MOVE BACKWARD 0.3
+TURN LEFT 90
+# return
+MOVE BACKWARD 0.3
