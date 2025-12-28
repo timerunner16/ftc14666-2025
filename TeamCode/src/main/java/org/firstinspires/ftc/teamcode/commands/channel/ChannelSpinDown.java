@@ -8,6 +8,7 @@ public class ChannelSpinDown extends Command {
     private Channel m_channel;
     
     public ChannelSpinDown() {
+        super("ChannelSpinDown");
         m_channel = Channel.getInstance();
         addRequirements(m_channel);
     }

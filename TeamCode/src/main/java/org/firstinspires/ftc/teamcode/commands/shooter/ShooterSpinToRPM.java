@@ -10,6 +10,7 @@ public class ShooterSpinToRPM extends Command {
     private double m_rpm;
     
     public ShooterSpinToRPM(double rpm) {
+        super("ShooterSpinToRPM");
         m_rpm = rpm;
         m_shooter = Shooter.getInstance();
         addRequirements(m_shooter);

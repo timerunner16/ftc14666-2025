@@ -8,6 +8,7 @@ public class IntakeSpinIn extends Command {
     private Intake m_intake;
     
     public IntakeSpinIn() {
+        super("IntakeSpinIn");
         m_intake = Intake.getInstance();
         addRequirements(m_intake);
     }

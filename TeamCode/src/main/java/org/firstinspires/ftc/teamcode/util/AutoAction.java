@@ -4,8 +4,13 @@ public class AutoAction {
     public double distanceLeft;
     public double distanceRight;
 
-    public AutoAction(double dl, double dr) {
+    public String commandToRun;
+    public double commandDuration;
+
+    public AutoAction(double dl, double dr, String ctr, double cd) {
         distanceLeft = dl;
         distanceRight = dr;
+        commandToRun = ctr;
+        commandDuration = cd;
     }
 }

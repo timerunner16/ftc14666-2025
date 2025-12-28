@@ -1,5 +1,18 @@
 package org.firstinspires.ftc.teamcode;
 
+import org.firstinspires.ftc.teamcode.commands.autonomous.ExecuteAutoActions;
+import org.firstinspires.ftc.teamcode.commands.autonomous.MoveForwardAndIntake;
+import org.firstinspires.ftc.teamcode.commands.channel.ChannelSpinDown;
+import org.firstinspires.ftc.teamcode.commands.channel.ChannelSpinUp;
+import org.firstinspires.ftc.teamcode.commands.drive.StopDrive;
+import org.firstinspires.ftc.teamcode.commands.intake.IntakeSpinIn;
+import org.firstinspires.ftc.teamcode.commands.intake.IntakeSpinOut;
+import org.firstinspires.ftc.teamcode.commands.shooter.AutoShooterRPMControl;
+import org.firstinspires.ftc.teamcode.commands.shooter.ManualShooterRPMControl;
+import org.firstinspires.ftc.teamcode.commands.shooter.ShooterSpinDown;
+import org.firstinspires.ftc.teamcode.commands.shooter.ShooterSpinToRPM;
+import org.firstinspires.ftc.teamcode.commands.shooter.ShooterSpinUp;
+import org.firstinspires.ftc.teamcode.commands.turret.AimAtApriltag;
 import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.subsystems.Drive;
@@ -20,6 +33,23 @@ public class RobotContainer {
         drive.setDefaultCommand(new TankDrive());
         Turret turret = Turret.getInstance();
         turret.setDefaultCommand(new DriveTurret());
+
+        // initialize all commands for use in auto
+        new ExecuteAutoActions(null);
+        new MoveForwardAndIntake();
+        new ChannelSpinDown();
+        new ChannelSpinUp();
+        new StopDrive();
+        new TankDrive();
+        new IntakeSpinIn();
+        new IntakeSpinOut();
+        new AutoShooterRPMControl();
+        new ManualShooterRPMControl();
+        new ShooterSpinDown();
+        new ShooterSpinUp();
+        new ShooterSpinToRPM(0);
+        new AimAtApriltag();
+        new DriveTurret();
 
         if (FTCRobot.getInstance().getInTeleop()) {
             configureBindings();

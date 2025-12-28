@@ -26,7 +26,12 @@ public class Intake extends SubsystemBase {
         if (instance == null) instance = new Intake();
         return instance;
     }
-    
+
+    @Override
+    public void cleanup() {
+        instance = null;
+    }
+
     public void setIntakePower(double power) {
         m_intakeMotor.setPower(power);
     }

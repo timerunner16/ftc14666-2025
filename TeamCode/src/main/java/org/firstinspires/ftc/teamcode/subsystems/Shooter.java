@@ -30,7 +30,12 @@ public class Shooter extends SubsystemBase {
         if (instance == null) instance = new Shooter();
         return instance;
     }
-    
+
+    @Override
+    public void cleanup() {
+        instance = null;
+    }
+
     public double velocityToRPM(double velocity) {
         return (velocity*60)/ShooterConstants.kTicksPerRevolution;
     }

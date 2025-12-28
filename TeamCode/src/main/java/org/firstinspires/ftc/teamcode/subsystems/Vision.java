@@ -26,7 +26,12 @@ public class Vision extends SubsystemBase {
         if (instance == null) instance = new Vision();
         return instance;
     }
-    
+
+    @Override
+    public void cleanup() {
+        instance = null;
+    }
+
     public LLResult getResult() {
         return null;
         //return m_limelight.getLatestResult();

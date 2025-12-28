@@ -11,7 +11,7 @@ import java.util.ArrayList;
 
 
 @Autonomous(name = "Auto Entrypoint", group = "Linear OpModes")
-public class AutoEntrypoint extends LinearOpMode{
+public class AutoEntrypoint extends LinearOpMode {
     @Override
     public void runOpMode() {
         FTCRobot robot = FTCRobot.createFTCRobot(
@@ -24,11 +24,9 @@ public class AutoEntrypoint extends LinearOpMode{
         ArrayList<AutoAction> autoActions = AutoPathParser.parsePath("testauto.txt");
         ExecuteAutoActions autoCommand = new ExecuteAutoActions(autoActions);
 
-        boolean run = false;
-        
+        autoCommand.schedule();
+
         while (opModeIsActive()) {
-            if (!run)  autoCommand.schedule();
-            run = true;
             robot.process();
         }
     }

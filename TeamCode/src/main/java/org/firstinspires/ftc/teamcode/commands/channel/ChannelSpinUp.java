@@ -8,6 +8,7 @@ public class ChannelSpinUp extends Command {
     private Channel m_channel;
     
     public ChannelSpinUp() {
+        super("ChannelSpinUp");
         m_channel = Channel.getInstance();
         addRequirements(m_channel);
     }

@@ -10,6 +10,7 @@ public class TankDrive extends Command {
     private Drive m_drive;
     
     public TankDrive() {
+        super("TankDrive");
         m_drive = Drive.getInstance();
         addRequirements(m_drive);
     }

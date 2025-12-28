@@ -13,6 +13,7 @@ public class MoveForwardAndIntake extends Command {
     private Telemetry m_telemetry;
     
     public MoveForwardAndIntake() {
+        super("MoveForwardAndIntake");
         m_drive = Drive.getInstance();
         m_timer = new ElapsedTime();
         m_telemetry = FTCRobot.getInstance().getTelemetry();

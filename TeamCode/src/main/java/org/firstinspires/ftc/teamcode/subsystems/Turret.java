@@ -24,7 +24,12 @@ public class Turret extends SubsystemBase {
         if (instance == null) instance = new Turret();
         return instance;
     }
-    
+
+    @Override
+    public void cleanup() {
+        instance = null;
+    }
+
     public void setPower(double power) {
         m_turretMotor.setPower(power);
     }

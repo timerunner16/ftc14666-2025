@@ -19,6 +19,7 @@ public class AutoShooterRPMControl extends Command {
     private DoubleLerpGraph m_rpmGraph;
     
     public AutoShooterRPMControl() {
+        super("AutoShooterRPMControl");
         m_shooter = Shooter.getInstance();
         m_vision = Vision.getInstance();
         addRequirements(m_shooter);

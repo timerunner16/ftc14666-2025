@@ -6,6 +6,11 @@ import java.util.ArrayList;
 public class Command {
     public ArrayList<SubsystemBase> requirements;
 
+    public Command(String name) {
+        requirements = new ArrayList<>();
+        CommandScheduler.getInstance().registerNamedCommand(this, name);
+    }
+
     public void initialize() {}
     public void execute() {}
     public void end(boolean interrupted) {}
@@ -26,7 +31,7 @@ public class Command {
     }
     
     public void addRequirements(SubsystemBase... subsystems) {
-        if (requirements == null) requirements = new ArrayList<SubsystemBase>();
+        if (requirements == null) requirements = new ArrayList<>();
         for (SubsystemBase subsystem : subsystems)
             requirements.add(0, subsystem);
     }

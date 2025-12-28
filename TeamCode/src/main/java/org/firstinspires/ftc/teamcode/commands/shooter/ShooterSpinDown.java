@@ -8,6 +8,7 @@ public class ShooterSpinDown extends Command {
     private Shooter m_shooter;
     
     public ShooterSpinDown() {
+        super("ShooterSpinDown");
         m_shooter = Shooter.getInstance();
         addRequirements(m_shooter);
     }

@@ -1,22 +1,24 @@
 package org.firstinspires.ftc.teamcode;
 
-import org.firstinspires.ftc.teamcode.FTCRobot;
 import org.firstinspires.ftc.teamcode.util.Trigger;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 
 public class CommandScheduler {
     private static CommandScheduler instance = null;
 
-    private Command autoCommand = null;
-    private ArrayList<Command> scheduledCommands = null;
-    private ArrayList<SubsystemBase> registeredSubsystems = null;
-    private ArrayList<Trigger> registeredTriggers = null;
+    private final Map<String, Command> namedCommands;
+    private final ArrayList<Command> scheduledCommands;
+    private final ArrayList<SubsystemBase> registeredSubsystems;
+    private final ArrayList<Trigger> registeredTriggers;
 
     private CommandScheduler() {
-        scheduledCommands = new ArrayList<Command>();
-        registeredSubsystems = new ArrayList<SubsystemBase>();
-        registeredTriggers = new ArrayList<Trigger>();
+        namedCommands = new HashMap<>();
+        scheduledCommands = new ArrayList<>();
+        registeredSubsystems = new ArrayList<>();
+        registeredTriggers = new ArrayList<>();
     }
 
     public static CommandScheduler getInstance() {
@@ -24,8 +26,17 @@ public class CommandScheduler {
         return instance;
     }
 
+    public static void cleanup() {
+        if (instance == null) return;
+        for (int i = 0; i < instance.registeredSubsystems.size(); i++) {
+            instance.registeredSubsystems.get(i).cleanup();
+        }
+        instance.registeredSubsystems.clear();
+        instance.scheduledCommands.clear();
+        instance.namedCommands.clear();
+    }
+
     public void process() {
-        if (autoCommand != null) autoCommand.execute();
         for (SubsystemBase subsystem : registeredSubsystems) {
             subsystem.periodic();
             Command command = subsystem.getDefaultCommand();
@@ -102,5 +113,15 @@ public class CommandScheduler {
 
     public void registerTrigger(Trigger trigger) {
         registeredTriggers.add(0, trigger);
+    }
+
+    public void registerNamedCommand(Command command, String name) {
+        if (namedCommands.containsKey(name)) return;
+
+        namedCommands.put(name, command);
+    }
+
+    public Command getNamedCommand(String name) {
+        return namedCommands.getOrDefault(name, null);
     }
 }

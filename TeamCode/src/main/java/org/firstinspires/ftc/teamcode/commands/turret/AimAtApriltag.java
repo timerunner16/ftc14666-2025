@@ -15,6 +15,7 @@ public class AimAtApriltag extends Command {
     private Vision m_vision;
     
     public AimAtApriltag() {
+        super("AimAtApriltag");
         m_turret = Turret.getInstance();
         m_vision = Vision.getInstance();
         addRequirements(m_turret);

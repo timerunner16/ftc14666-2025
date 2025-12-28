@@ -7,6 +7,8 @@ public class SubsystemBase {
     public SubsystemBase() {
         CommandScheduler.getInstance().registerSubsystem(this);
     }
+
+    public void cleanup() {}
     
     public void setDefaultCommand(Command defaultCommand) {
         m_defaultCommand = defaultCommand;

@@ -8,15 +8,16 @@ public class ShooterSpinUp extends Command {
     private Shooter m_shooter;
     
     public ShooterSpinUp() {
+        super("ShooterSpinUp");
         m_shooter = Shooter.getInstance();
         addRequirements(m_shooter);
     }
     
     @Override
     public void execute() {
-        m_shooter.shooterIn();
+        m_shooter.targetVelocity(m_shooter.RPMToVelocity(3200));
     }
-    
+
     @Override
     public void end(boolean interrupted) {
         m_shooter.shooterStop();

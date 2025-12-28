@@ -24,6 +24,10 @@ public class OI {
         }
         return m_OI;
     }
+
+    public static void cleanup() {
+        m_OI = null;
+    }
     
     public void bindControls() {
         Gamepad driverGamepad = FTCRobot.getInstance().getDriverGamepad();

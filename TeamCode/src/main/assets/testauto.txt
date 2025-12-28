@@ -1,10 +1,20 @@
 # move forward to ball
-MOVE FORWARD 0.3
+MOVE FORWARD 12
+RUN Delay 5.0
 # go into ball
 TURN RIGHT 90
-MOVE FORWARD 0.3
+RUN Delay 5.0
+MOVE FORWARD 12
+RUN Delay 5.0
 # go out of ball
-MOVE BACKWARD 0.3
+MOVE BACKWARD 12
+RUN Delay 5.0
 TURN LEFT 90
+RUN Delay 5.0
 # return
-MOVE BACKWARD 0.3
+MOVE BACKWARD 12
+RUN Delay 5.0
+# shoot for a bit
+RUN StopDrive 1.0
+RUN Delay 5.0
+RUN ShooterSpinUp 5.0

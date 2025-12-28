@@ -13,6 +13,7 @@ public class ManualShooterRPMControl extends Command {
     public double m_qrpm;
     
     public ManualShooterRPMControl() {
+        super("ManualShooterRPMControl");
         m_shooter = Shooter.getInstance();
         addRequirements(m_shooter);
     }

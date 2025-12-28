@@ -10,6 +10,7 @@ public class DriveTurret extends Command {
     private Turret m_turret;
     
     public DriveTurret() {
+        super("DriveTurret");
         m_turret = Turret.getInstance();
         addRequirements(m_turret);
     }

@@ -8,6 +8,7 @@ public class IntakeSpinOut extends Command {
     private Intake m_intake;
     
     public IntakeSpinOut() {
+        super("IntakeSpinOut");
         m_intake = Intake.getInstance();
         addRequirements(m_intake);
     }

@@ -25,7 +25,12 @@ public class Channel extends SubsystemBase {
         if (instance == null) instance = new Channel();
         return instance;
     }
-    
+
+    @Override
+    public void cleanup() {
+        instance = null;
+    }
+
     public void setChannelPower(double power) {
         m_channelMotor.setPower(power);
     }
