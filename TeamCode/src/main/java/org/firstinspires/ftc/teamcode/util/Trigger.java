@@ -26,7 +26,6 @@ public class Trigger {
 
     public void process() {
         boolean currentCycleVal = m_trigger.getAsBoolean();
-        Telemetry telemetry = FTCRobot.getInstance().getTelemetry();
 
         if (currentCycleVal) {
             if (!lastCycleVal) {

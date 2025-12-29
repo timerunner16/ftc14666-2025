@@ -7,10 +7,15 @@ import org.firstinspires.ftc.teamcode.commands.autonomous.ExecuteAutoActions;
 import org.firstinspires.ftc.teamcode.util.AutoAction;
 import org.firstinspires.ftc.teamcode.util.AutoPathParser;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.IOException;
 import java.util.ArrayList;
 
 
-@Autonomous(name = "Auto Entrypoint", group = "Linear OpModes")
+@Autonomous(name = "Default Auto (MicroSD)", group = "Path Autos")
 public class AutoEntrypoint extends LinearOpMode {
     @Override
     public void runOpMode() {
@@ -18,11 +23,22 @@ public class AutoEntrypoint extends LinearOpMode {
             hardwareMap, telemetry,
             gamepad1, gamepad2,
             false);
-        
-        waitForStart();
 
-        ArrayList<AutoAction> autoActions = AutoPathParser.parsePath("testauto.txt");
+        robot.getTelemetry().addData("autoSD", robot.getAutoSDPath());
+        robot.getTelemetry().update();
+
+        String autoName = null;
+        try (BufferedReader bufferedReader = new BufferedReader(new FileReader(robot.getAutoSDPath() + "/defaultauto.txt"))) {
+            autoName = bufferedReader.readLine();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        ArrayList<AutoAction> autoActions = AutoPathParser.parsePath(robot.getAutoSDPath() + "/autos/" + autoName, false);
+
         ExecuteAutoActions autoCommand = new ExecuteAutoActions(autoActions);
+
+        waitForStart();
 
         autoCommand.schedule();
 

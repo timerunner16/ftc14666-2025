@@ -71,37 +71,7 @@ public class ExecuteAutoActions extends Command {
                 } else switchAction(++m_actionIndex);
             }
         } else {
-            /*double leftPower = 0.0;
-            double rightPower = 0.0;
-            if (Math.abs(m_currentAction.distanceLeft) > 1E-2) {
-                double x = m_currentAction.distanceLeft;
-                leftPower = Math.signum(x) * Math.sqrt(-Math.pow(Math.abs(x)-1, 2) + 1);
-                leftPower = Math.max(Math.min(leftPower, 1), -1);
-                if (x > 1 || x < -1) leftPower = Math.signum(x);
-            } else m_leftFinished = true;
-            if (Math.abs(m_currentAction.distanceRight) > 1E-2) {
-                double x = m_currentAction.distanceRight;
-                rightPower = Math.signum(x) * Math.sqrt(-Math.pow(x-1, 2) + 1);
-                rightPower = Math.max(Math.min(rightPower, 1), -1);
-                if (x > 1 || x < -1) rightPower = Math.signum(x);
-            } else m_rightFinished = true;
-
-            m_drive.setPowers(leftPower, rightPower);
-
-            System.out.println("DistanceLeft: " + m_currentAction.distanceLeft);
-            System.out.println("DistanceRight: " + m_currentAction.distanceRight);
-            FTCRobot.getInstance().getTelemetry().addData("DistanceLeft", m_currentAction.distanceLeft);
-            FTCRobot.getInstance().getTelemetry().addData("DistanceRight", m_currentAction.distanceRight);
-            FTCRobot.getInstance().getTelemetry().addData("LeftPower", leftPower);
-            FTCRobot.getInstance().getTelemetry().addData("RightPower", rightPower);
-
-            if (Math.signum(m_currentAction.distanceLeft - m_drive.getLeftDelta()) != Math.signum(m_currentAction.distanceLeft)) m_leftFinished = true;
-            if (Math.signum(m_currentAction.distanceRight - m_drive.getRightDelta()) != Math.signum(m_currentAction.distanceRight)) m_rightFinished = true;
-
-            m_currentAction.distanceLeft -= m_drive.getLeftDelta();
-            m_currentAction.distanceRight -= m_drive.getRightDelta();*/
-
-            m_drive.setTargetPositions(-m_currentAction.distanceLeft, m_currentAction.distanceRight);
+            m_drive.setTargetPositions(m_currentAction.distanceLeft, m_currentAction.distanceRight);
 
             FTCRobot.getInstance().getTelemetry().addData("distanceLeft", m_currentAction.distanceLeft);
             FTCRobot.getInstance().getTelemetry().addData("distanceRight", m_currentAction.distanceRight);
@@ -120,6 +90,7 @@ public class ExecuteAutoActions extends Command {
     }
 
     private void switchAction(int actionIndex) {
+        if (m_autoActions == null) return;
         if (actionIndex >= m_autoActions.size()) {
             m_isFinished = true;
             m_actionIndex = 0;
@@ -131,8 +102,8 @@ public class ExecuteAutoActions extends Command {
             m_scheduledCommand = false;
             m_leftFinished = false;
             m_rightFinished = false;
-            m_currentAction.distanceLeft += m_drive.getLeftPosition();
-            m_currentAction.distanceRight += m_drive.getRightPosition();
+            m_currentAction.distanceLeft = m_drive.getLeftPosition() - m_currentAction.distanceLeft;
+            m_currentAction.distanceRight = m_drive.getRightPosition() + m_currentAction.distanceRight;
             System.out.println("Switching to action index: " + m_actionIndex);
             System.out.println("New distance left: " + m_currentAction.distanceLeft);
             System.out.println("New distance right: " + m_currentAction.distanceRight);

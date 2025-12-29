@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+
 import org.firstinspires.ftc.teamcode.FTCRobot;
 import org.firstinspires.ftc.teamcode.SubsystemBase;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
@@ -14,8 +16,8 @@ import org.firstinspires.ftc.teamcode.Constants.DriveConstants;
 public class Drive extends SubsystemBase {
     private static Drive instance = null;
     
-    private final DcMotorEx m_leftBackMotor;
-    private final DcMotorEx m_rightBackMotor;
+    private final DcMotorEx m_leftMotor;
+    private final DcMotorEx m_rightMotor;
     
     private double m_leftPosition;
     private double m_rightPosition;
@@ -28,10 +30,10 @@ public class Drive extends SubsystemBase {
     private Drive() {
         super();
         HardwareMap hardwareMap = FTCRobot.getInstance().getHardwareMap();
-        m_leftBackMotor = hardwareMap.get(DcMotorEx.class, "left_back_motor");
-        m_rightBackMotor = hardwareMap.get(DcMotorEx.class, "right_back_motor");
-        m_leftPosition = m_leftBackMotor.getCurrentPosition();
-        m_rightPosition = m_rightBackMotor.getCurrentPosition();
+        m_leftMotor = hardwareMap.get(DcMotorEx.class, "left_back_motor");
+        m_rightMotor = hardwareMap.get(DcMotorEx.class, "right_back_motor");
+        m_leftPosition = m_leftMotor.getCurrentPosition();
+        m_rightPosition = m_rightMotor.getCurrentPosition();
         m_odometry = new TankOdometryCalculator();
     }
     
@@ -46,24 +48,24 @@ public class Drive extends SubsystemBase {
     }
 
     public void setPowers(double left, double right) {
-        m_leftBackMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        m_rightBackMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        m_leftBackMotor.setPower(-left);
-        m_rightBackMotor.setPower(right);
+        m_leftMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        m_rightMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        m_leftMotor.setPower(-left);
+        m_rightMotor.setPower(right);
     }
 
     // Takes in inches
     public void setTargetPositions(double left, double right) {
         int ticksLeft = (int)inchesToTicks(left);
         int ticksRight = (int)inchesToTicks(right);
-        m_leftBackMotor.setTargetPosition(ticksLeft);
-        m_rightBackMotor.setTargetPosition(ticksRight);
-        m_leftBackMotor.setPower(0.2);
-        m_rightBackMotor.setPower(0.2);
+        m_leftMotor.setTargetPosition(ticksLeft);
+        m_rightMotor.setTargetPosition(ticksRight);
+        m_leftMotor.setPower(DriveConstants.kMaxDrivePower);
+        m_rightMotor.setPower(DriveConstants.kMaxDrivePower);
         FTCRobot.getInstance().getTelemetry().addData("LeftTicks", ticksLeft);
         FTCRobot.getInstance().getTelemetry().addData("RightTicks", ticksRight);
-        m_leftBackMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        m_rightBackMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        m_leftMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        m_rightMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
     }
 
     // Returns inches
@@ -77,14 +79,14 @@ public class Drive extends SubsystemBase {
     }
 
     public boolean leftAtTargetPosition() {
-        boolean isNear = Math.abs(m_leftBackMotor.getTargetPosition()-m_leftBackMotor.getCurrentPosition()) < m_leftBackMotor.getTargetPositionTolerance();
-        boolean isSlow = Math.abs(m_leftBackMotor.getVelocity()*DriveConstants.kTicksPerRevolution) < 50;
+        boolean isNear = Math.abs(m_leftMotor.getTargetPosition()-m_leftMotor.getCurrentPosition()) < m_leftMotor.getTargetPositionTolerance();
+        boolean isSlow = Math.abs(m_leftMotor.getVelocity()*DriveConstants.kTicksPerRevolution) < 10;
         return isNear && isSlow;
     }
 
     public boolean rightAtTargetPosition() {
-        boolean isNear = Math.abs(m_rightBackMotor.getTargetPosition()-m_rightBackMotor.getCurrentPosition()) < m_rightBackMotor.getTargetPositionTolerance();
-        boolean isSlow = Math.abs(m_rightBackMotor.getVelocity()*DriveConstants.kTicksPerRevolution) < 50;
+        boolean isNear = Math.abs(m_rightMotor.getTargetPosition()-m_rightMotor.getCurrentPosition()) < m_rightMotor.getTargetPositionTolerance();
+        boolean isSlow = Math.abs(m_rightMotor.getVelocity()*DriveConstants.kTicksPerRevolution) < 10;
         return isNear && isSlow;
     }
 
@@ -98,8 +100,18 @@ public class Drive extends SubsystemBase {
 
     @Override
     public void periodic() {
-        double leftPosition = m_leftBackMotor.getCurrentPosition();
-        double rightPosition = m_rightBackMotor.getCurrentPosition();
+        PIDFCoefficients coefficients = new PIDFCoefficients();
+        coefficients.p = DriveConstants.kP;
+        coefficients.i = DriveConstants.kI;
+        coefficients.d = DriveConstants.kD;
+        try {
+            m_leftMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_TO_POSITION, coefficients);
+            m_rightMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_TO_POSITION, coefficients);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        double leftPosition = m_leftMotor.getCurrentPosition();
+        double rightPosition = m_rightMotor.getCurrentPosition();
         
         double dLeft = leftPosition-m_leftPosition;
         double dRight = rightPosition-m_rightPosition;
@@ -115,6 +127,11 @@ public class Drive extends SubsystemBase {
         FTCRobot.getInstance().getTelemetry().addData("dLeft", dLeft);
         FTCRobot.getInstance().getTelemetry().addData("dRight", dRight);
         FTCRobot.getInstance().getTelemetry().addData("OdometryPose", m_odometry.getPose().toString());
+
+        FTCRobot.getInstance().getTelemetry().addData("ActualLeftPosition", m_leftMotor.getCurrentPosition());
+        FTCRobot.getInstance().getTelemetry().addData("TargetLeftPosition", m_leftMotor.getTargetPosition());
+        FTCRobot.getInstance().getTelemetry().addData("ActualRightPosition", m_rightMotor.getCurrentPosition());
+        FTCRobot.getInstance().getTelemetry().addData("TargetRightPosition", m_rightMotor.getTargetPosition());
     }
 
     public double getLeftDelta() {

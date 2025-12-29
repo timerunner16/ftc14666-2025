@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 public class MoveForwardAndIntake extends Command {
     private ElapsedTime m_timer;
     private Drive m_drive;
-    private Telemetry m_telemetry;
+    private FTCRobot.MixedTelemetry m_telemetry;
     
     public MoveForwardAndIntake() {
         super("MoveForwardAndIntake");

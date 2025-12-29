@@ -1,20 +1,22 @@
+# initial delay for testing
+RUN Delay 5
 # move forward to ball
 MOVE FORWARD 12
-RUN Delay 5.0
+RUN Delay 5
 # go into ball
 TURN RIGHT 90
-RUN Delay 5.0
+RUN Delay 5
 MOVE FORWARD 12
-RUN Delay 5.0
+RUN Delay 5
 # go out of ball
 MOVE BACKWARD 12
-RUN Delay 5.0
+RUN Delay 5
 TURN LEFT 90
-RUN Delay 5.0
+RUN Delay 5
 # return
 MOVE BACKWARD 12
-RUN Delay 5.0
+RUN Delay 5
 # shoot for a bit
-RUN StopDrive 1.0
-RUN Delay 5.0
-RUN ShooterSpinUp 5.0
+RUN StopDrive 1
+RUN Delay 5
+RUN ShooterSpinUp 5

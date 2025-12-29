@@ -5,7 +5,12 @@ import android.content.res.AssetManager;
 import org.firstinspires.ftc.teamcode.Constants.DriveConstants;
 import org.firstinspires.ftc.teamcode.FTCRobot;
 
+import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 
@@ -29,8 +34,6 @@ import java.util.ArrayList;
 //      For example, expect the command in ShooterSpinUp.java to be named ShooterSpinUp
 //      This is not automatically defined, so be careful when running super(name)!
 
-class AutoPathParseFailureException extends Exception {}
-
 public class AutoPathParser {
     private static AutoAction parseAction(String action, String direction, double distance) {
         if (action.equals("MOVE")) {
@@ -53,69 +56,96 @@ public class AutoPathParser {
         }
     }
 
-    public static ArrayList<AutoAction> parsePath(String autoname) {
-        AssetManager assetManager = FTCRobot.getInstance().getHardwareMap().appContext.getAssets();
-        try (InputStream stream = assetManager.open(autoname)) {
-            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-            int nRead;
-            byte[] bytedata = new byte[16384];
-            while ((nRead = stream.read(bytedata, 0, bytedata.length)) != -1) {
-                buffer.write(bytedata, 0, nRead);
+    private static String getData(String path, boolean isAsset) {
+        String output = null;
+        if (isAsset) {
+            AssetManager assetManager = FTCRobot.getInstance().getHardwareMap().appContext.getAssets();
+            try (InputStream stream = assetManager.open(path)) {
+                ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                int nRead;
+                byte[] byteData = new byte[16384];
+                while ((nRead = stream.read(byteData, 0, byteData.length)) != -1) {
+                    buffer.write(byteData, 0, nRead);
+                }
+                output = buffer.toString();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
             }
-            String fullText = buffer.toString();
-            String[] lines = fullText.split("\n");
+        } else {
+            File file = new File(path);
+            if (!file.exists()) return null;
+            if (!file.canRead()) return null;
+            try (BufferedReader bufferedReader = new BufferedReader(new FileReader(file))) {
+                StringBuilder stringBuilder = new StringBuilder();
+                String line = bufferedReader.readLine();
 
-            ArrayList<AutoAction> autoActions = new ArrayList<>();
-            for (int i = 0; i < lines.length; i++) {
-                int line = i + 1;
-                String data = lines[i];
-                if (data.charAt(0) == '#' || data.charAt(0) == '\n') continue;
-
-                String[] split = data.split(" ");
-
-                if (split.length != 3) {
-                    System.out.println("[ERROR] Unexpected command format in line " + line);
-                    System.out.println("See top of util/AutoPathParser for instructions");
-                    throw new AutoPathParseFailureException();
+                while (line != null) {
+                    stringBuilder.append(line);
+                    stringBuilder.append(System.lineSeparator());
+                    line = bufferedReader.readLine();
                 }
-
-                if (!split[0].equals("MOVE") && !split[0].equals("TURN") && !split[0].equals("RUN")) {
-                    System.out.println("[ERROR] Unexpected action [" + split[0] + "] in line " + line);
-                    System.out.println("See top of util/AutoPathParser for instructions");
-                    throw new AutoPathParseFailureException();
-                }
-
-                if (split[0].equals("MOVE")) {
-                    if (!split[1].equals("FORWARD") && !split[1].equals("BACKWARD")) {
-                        System.out.println("[ERROR] Unexpected direction [" + split[1] + "] in line " + line);
-                        System.out.println("See top of util/AutoPathParser for instructions");
-                        throw new AutoPathParseFailureException();
-                    }
-                } else if (split[0].equals("TURN")) {
-                    if (!split[1].equals("LEFT") && !split[1].equals("RIGHT")) {
-                        System.out.println("[ERROR] Unexpected direction [" + split[1] + "] in line " + line);
-                        System.out.println("See top of util/AutoPathParser for instructions");
-                        throw new AutoPathParseFailureException();
-                    }
-                }
-
-                if (Double.parseDouble(split[2]) == 0) {
-                    System.out.println("[ERROR] Distance of 0 in line " + line);
-                    System.out.println("See top of util/AutoPathParser for instructions");
-                    throw new AutoPathParseFailureException();
-                }
-
-                String action = split[0];
-                String direction = split[1];
-                double distance = Double.parseDouble(split[2]);
-                AutoAction autoAction = parseAction(action, direction, distance);
-                autoActions.add(autoAction);
+                output = stringBuilder.toString();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
             }
-            return autoActions;
-        } catch (Exception e) {
-            System.out.println("CODE EXCEPTION!! WEE WOO WEE WOO!");
-            System.out.println(e.getMessage());
         }
-        return null;
+        return output;
+    }
+
+    public static ArrayList<AutoAction> parsePath(String autoName, boolean isAsset) {
+        String text = getData(autoName, isAsset);
+        if (text == null) {
+            System.out.println("[ERROR] Failed to access auto path " + autoName + " as type " + (isAsset ? "asset" : "normal"));
+            return null;
+        }
+        String[] lines = text.split("\n");
+
+        ArrayList<AutoAction> autoActions = new ArrayList<>();
+        for (int i = 0; i < lines.length; i++) {
+            int line = i + 1;
+            String data = lines[i];
+            if (data.charAt(0) == '#' || data.charAt(0) == '\n') continue;
+
+            String[] split = data.split(" ");
+
+            if (split.length != 3) {
+                System.out.println("[ERROR] Unexpected command format in line " + line);
+                System.out.println("See top of util/AutoPathParser for instructions");
+                return null;
+            }
+
+            if (!split[0].equals("MOVE") && !split[0].equals("TURN") && !split[0].equals("RUN")) {
+                System.out.println("[ERROR] Unexpected action [" + split[0] + "] in line " + line);
+                System.out.println("See top of util/AutoPathParser for instructions");
+                return null;
+            }
+
+            if (split[0].equals("MOVE")) {
+                if (!split[1].equals("FORWARD") && !split[1].equals("BACKWARD")) {
+                    System.out.println("[ERROR] Unexpected direction [" + split[1] + "] in line " + line);
+                    System.out.println("See top of util/AutoPathParser for instructions");
+                    return null;
+                }
+            } else if (split[0].equals("TURN")) {
+                if (!split[1].equals("LEFT") && !split[1].equals("RIGHT")) {
+                    System.out.println("[ERROR] Unexpected direction [" + split[1] + "] in line " + line);
+                    System.out.println("See top of util/AutoPathParser for instructions");
+                    return null;
+                }
+            }
+
+            if (Double.parseDouble(split[2]) == 0) {
+                System.out.println("[ERROR] Distance of 0 in line " + line);
+                System.out.println("See top of util/AutoPathParser for instructions");
+                return null;
+            }
+
+            String action = split[0];
+            String direction = split[1];
+            double distance = Double.parseDouble(split[2]);
+            AutoAction autoAction = parseAction(action, direction, distance);
+            autoActions.add(autoAction);
+        }
+        return autoActions;
     }
 }
