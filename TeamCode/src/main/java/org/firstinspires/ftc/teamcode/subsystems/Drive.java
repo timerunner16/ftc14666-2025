@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.MotorControlAlgorithm;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.teamcode.FTCRobot;
@@ -32,6 +33,8 @@ public class Drive extends SubsystemBase {
         HardwareMap hardwareMap = FTCRobot.getInstance().getHardwareMap();
         m_leftMotor = hardwareMap.get(DcMotorEx.class, "left_back_motor");
         m_rightMotor = hardwareMap.get(DcMotorEx.class, "right_back_motor");
+        m_leftMotor.setTargetPositionTolerance(DriveConstants.kTargetPositionTolerance);
+        m_rightMotor.setTargetPositionTolerance(DriveConstants.kTargetPositionTolerance);
         m_leftPosition = m_leftMotor.getCurrentPosition();
         m_rightPosition = m_rightMotor.getCurrentPosition();
         m_odometry = new TankOdometryCalculator();
@@ -55,28 +58,35 @@ public class Drive extends SubsystemBase {
     }
 
     // Takes in inches
+    // Brakes if close enough to target
     public void setTargetPositions(double left, double right) {
         int ticksLeft = (int)inchesToTicks(left);
         int ticksRight = (int)inchesToTicks(right);
         m_leftMotor.setTargetPosition(ticksLeft);
         m_rightMotor.setTargetPosition(ticksRight);
-        m_leftMotor.setPower(DriveConstants.kMaxDrivePower);
-        m_rightMotor.setPower(DriveConstants.kMaxDrivePower);
+        if (leftAtTargetPosition()) m_leftMotor.setPower(0);
+        else {
+            m_leftMotor.setPower(DriveConstants.kMaxDrivePower);
+            m_leftMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        }
+        if (rightAtTargetPosition()) m_rightMotor.setPower(0);
+        else {
+            m_rightMotor.setPower(DriveConstants.kMaxDrivePower);
+            m_rightMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        }
+
         FTCRobot.getInstance().getTelemetry().addData("LeftTicks", ticksLeft);
         FTCRobot.getInstance().getTelemetry().addData("RightTicks", ticksRight);
-        m_leftMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        m_rightMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
     }
 
     // Returns inches
-    public double getLeftPosition() {
-        return ticksToInches(m_leftPosition);
-    }
+    public double getLeftPosition() {return ticksToInches(m_leftPosition);}
 
     // Returns inches
-    public double getRightPosition() {
-        return ticksToInches(m_rightPosition);
-    }
+    public double getRightPosition() {return ticksToInches(m_rightPosition);}
+
+    public int getLeftTicks() {return (int)m_leftPosition;}
+    public int getRightTicks() {return (int)m_rightPosition;}
 
     public boolean leftAtTargetPosition() {
         boolean isNear = Math.abs(m_leftMotor.getTargetPosition()-m_leftMotor.getCurrentPosition()) < m_leftMotor.getTargetPositionTolerance();
@@ -100,13 +110,22 @@ public class Drive extends SubsystemBase {
 
     @Override
     public void periodic() {
-        PIDFCoefficients coefficients = new PIDFCoefficients();
-        coefficients.p = DriveConstants.kP;
-        coefficients.i = DriveConstants.kI;
-        coefficients.d = DriveConstants.kD;
         try {
-            m_leftMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_TO_POSITION, coefficients);
-            m_rightMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_TO_POSITION, coefficients);
+            PIDFCoefficients coefficientsLeft = new PIDFCoefficients();
+            coefficientsLeft.p = DriveConstants.kPLeft;
+            coefficientsLeft.i = DriveConstants.kILeft;
+            coefficientsLeft.d = DriveConstants.kDLeft;
+            coefficientsLeft.f = DriveConstants.kFLeft;
+            coefficientsLeft.algorithm = MotorControlAlgorithm.PIDF;
+            m_leftMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_TO_POSITION, coefficientsLeft);
+
+            PIDFCoefficients coefficientsRight = new PIDFCoefficients();
+            coefficientsRight.p = DriveConstants.kPRight;
+            coefficientsRight.i = DriveConstants.kIRight;
+            coefficientsRight.d = DriveConstants.kDRight;
+            coefficientsRight.f = DriveConstants.kFRight;
+            coefficientsRight.algorithm = MotorControlAlgorithm.PIDF;
+            m_rightMotor.setPIDFCoefficients(DcMotor.RunMode.RUN_TO_POSITION, coefficientsRight);
         } catch (Exception e) {
             e.printStackTrace();
         }

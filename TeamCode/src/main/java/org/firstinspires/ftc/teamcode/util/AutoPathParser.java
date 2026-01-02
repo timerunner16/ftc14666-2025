@@ -38,15 +38,15 @@ public class AutoPathParser {
     private static AutoAction parseAction(String action, String direction, double distance) {
         if (action.equals("MOVE")) {
             if (direction.equals("FORWARD")) {
-                return new AutoAction(distance, distance, null, 0);
-            } else {
                 return new AutoAction(-distance, -distance, null, 0);
+            } else {
+                return new AutoAction(distance, distance, null, 0);
             }
         } else if (action.equals("TURN")) {
             double angle = distance*Math.PI/180;
             double dLeft = angle * DriveConstants.kWheelDistance/2;
             double dRight = -angle * DriveConstants.kWheelDistance/2;
-            if (direction.equals("LEFT")) {
+            if (direction.equals("RIGHT")) {
                 dLeft = -dLeft;
                 dRight = -dRight;
             }

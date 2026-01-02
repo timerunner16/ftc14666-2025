@@ -3,6 +3,10 @@ package org.firstinspires.ftc.teamcode.subsystems;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.MotorControlAlgorithm;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+
+import org.firstinspires.ftc.teamcode.Constants;
 import org.firstinspires.ftc.teamcode.FTCRobot;
 import org.firstinspires.ftc.teamcode.SubsystemBase;
 import org.firstinspires.ftc.teamcode.Constants.ShooterConstants;
@@ -11,13 +15,14 @@ import org.firstinspires.ftc.teamcode.Constants.ShooterConstants;
 public class Shooter extends SubsystemBase {
     private static Shooter instance = null;
     
-    private DcMotorEx m_shooterMotorA;
-    private DcMotorEx m_shooterMotorB;
+    private final DcMotorEx m_shooterMotorA;
+    private final DcMotorEx m_shooterMotorB;
     
     private double m_targetPower = 0.0;
     private double m_power = 0.0;
     
     public boolean m_velocityLast = false;
+    public double m_targetVelocity = 0;
     
     private Shooter() {
         super();
@@ -61,6 +66,7 @@ public class Shooter extends SubsystemBase {
     
     public void targetVelocity(double velocity) {
         setShooterVelocity(velocity);
+        m_targetVelocity = velocity;
         m_velocityLast = true;
     }
     
@@ -73,7 +79,7 @@ public class Shooter extends SubsystemBase {
     }
     
     public void shooterStop() {
-        targetPower(0);
+        targetVelocity(0);
     }
     
     public double getVelocity() {
@@ -86,9 +92,24 @@ public class Shooter extends SubsystemBase {
     
     @Override
     public void periodic() {
+        PIDFCoefficients coefficients = new PIDFCoefficients();
+        coefficients.p = ShooterConstants.kP;
+        coefficients.i = ShooterConstants.kI;
+        coefficients.d = ShooterConstants.kD;
+        coefficients.f = ShooterConstants.kF;
+        coefficients.algorithm = MotorControlAlgorithm.PIDF;
+        try {
+            m_shooterMotorA.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, coefficients);
+            m_shooterMotorB.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, coefficients);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
         if (!m_velocityLast) {
             m_power += (m_targetPower - m_power) * 0.05;
             setShooterPower(m_power);
+        } else {
+            FTCRobot.getInstance().getTelemetry().addData("Target Shooter RPM", velocityToRPM(m_targetVelocity));
         }
         FTCRobot.getInstance().getTelemetry().addData("Shooter RPM", getRPM());
     }

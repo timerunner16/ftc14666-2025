@@ -1,10 +1,13 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.hardware.Gamepad;
+
+import org.firstinspires.ftc.teamcode.commands.autonomous.MoveToTargetPosition;
 import org.firstinspires.ftc.teamcode.commands.intake.IntakeSpinIn;
 import org.firstinspires.ftc.teamcode.commands.intake.IntakeSpinOut;
 import org.firstinspires.ftc.teamcode.commands.channel.ChannelSpinUp;
 import org.firstinspires.ftc.teamcode.commands.channel.ChannelSpinDown;
+import org.firstinspires.ftc.teamcode.commands.routines.FullShoot;
 import org.firstinspires.ftc.teamcode.commands.shooter.ShooterSpinUp;
 import org.firstinspires.ftc.teamcode.commands.shooter.ShooterSpinDown;
 import org.firstinspires.ftc.teamcode.commands.shooter.*;
@@ -32,10 +35,9 @@ public class OI {
     public void bindControls() {
         Gamepad driverGamepad = FTCRobot.getInstance().getDriverGamepad();
         Gamepad operatorGamepad = FTCRobot.getInstance().getOperatorGamepad();
-            
-        // turret
-        new Trigger(() -> {return operatorGamepad.a;})
-            .toggle(new AimAtApriltag());
+
+        new Trigger(() -> {return driverGamepad.a;})
+            .toggle(new MoveToTargetPosition());
             
         // channel
         new Trigger(() -> {return operatorGamepad.left_trigger > 0.5;})
@@ -48,6 +50,14 @@ public class OI {
             .whileTrue(new ShooterSpinUp());
         new Trigger(() -> {return operatorGamepad.right_bumper;})
             .whileTrue(new ShooterSpinDown());
+        /*new Trigger(() -> operatorGamepad.a)
+            .whileTrue(new FullShoot(2700));
+        new Trigger(() -> operatorGamepad.b)
+            .whileTrue(new FullShoot(3500));
+        new Trigger(() -> operatorGamepad.x)
+                .whileTrue(new FullShoot(3000));
+        new Trigger(() -> operatorGamepad.y)
+                .whileTrue(new FullShoot(3200));*/
         new Trigger(() -> {return operatorGamepad.a;})
             .whileTrue(new ShooterSpinToRPM(2700));
         new Trigger(() -> {return operatorGamepad.x;})
@@ -56,7 +66,9 @@ public class OI {
             .whileTrue(new ShooterSpinToRPM(3200));
         new Trigger(() -> {return operatorGamepad.b;})
             .whileTrue(new ShooterSpinToRPM(3500));
-        
+        new Trigger(() -> {return operatorGamepad.back;})
+            .whileTrue(new FullShoot(3550));
+
         // intake
         new Trigger(() -> {return operatorGamepad.dpad_down;})
             .whileTrue(new IntakeSpinIn());
