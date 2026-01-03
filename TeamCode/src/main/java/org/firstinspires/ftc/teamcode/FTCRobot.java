@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.util.MicroSDSearcher;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -70,23 +71,7 @@ public class FTCRobot {
         m_timeDeltaSeconds = 0;
         m_timeReady = false;
 
-        File storageFile = new File("/storage");
-        if (storageFile.exists() && storageFile.isDirectory()) {
-            File[] mountedFiles = storageFile.listFiles();
-            if (mountedFiles == null) return;
-            for (File mountedFile : mountedFiles) {
-                if (!mountedFile.exists()) continue;
-                if (!mountedFile.isDirectory()) continue;
-                if (mountedFile.getName().equals("sdcard")) continue;
-
-                String[] internalFiles = mountedFile.list();
-                if (internalFiles == null) continue;
-                if (Arrays.asList(internalFiles).contains(".autoSD")) {
-                    m_autoSDPath = mountedFile.getAbsolutePath();
-                    return;
-                }
-            }
-        }
+        m_autoSDPath = MicroSDSearcher.findMicroSD();
     }
 
     public static FTCRobot getInstance() {
