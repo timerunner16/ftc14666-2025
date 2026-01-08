@@ -12,6 +12,10 @@
 // Custom definitions may go here
 
 // Include common definitions from above.
+plugins {
+    id "com.github.node-gradle.node" version "2.2.4"
+}
+
 apply from: '../build.common.gradle'
 apply from: '../build.dependencies.gradle'
 
@@ -23,6 +27,32 @@ android {
     }
 }
 
+node {
+    version = "22.12.0"
+    download = true
+    nodeModulesDir = file("${project.projectDir}/../client")
+}
+
+yarn_build.dependsOn yarn_install
+
+task cleanAutoEditorAssets(type: Delete) {
+    delete "${android.sourceSets.getByName("main").assets.srcDirs[0]}/autoeditor"
+}
+
+clean.dependsOn cleanAutoEditorAssets
+
+task copyAutoEditorAssets(type: Copy) {
+    from "${project.projectDir}/../client/dist"
+    into "${android.sourceSets.getByName("main").assets.srcDirs[0]}/autoeditor"
+}
+
+copyAutoEditorAssets.dependsOn cleanAutoEditorAssets
+copyAutoEditorAssets.dependsOn yarn_build
+
 dependencies {
     implementation project(':FtcRobotController')
+
+    implementation("org.nanohttpd:nanohttpd-websocket:2.3.1") {
+        exclude module: "nanohttpd"
+    }
 }
